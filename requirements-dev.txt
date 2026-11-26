@@ -1,0 +1,5 @@
+pytest==9.2.0
+moto[s3,ec2,iam,cloudtrail,sts]==5.2.5
+bandit==1.9.4
+pyflakes==4.1.0
+pip-audit==2.10.1

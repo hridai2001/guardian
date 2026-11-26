@@ -1,0 +1,11 @@
+# azure-mgmt-resource 24+ moved SubscriptionClient and PolicyClient into their own packages.
+azure-identity==1.26.0
+azure-mgmt-resource==26.0.0
+azure-mgmt-resource-subscriptions==1.0.0
+azure-mgmt-resource-policy==1.0.0
+azure-mgmt-storage==25.3.0
+azure-mgmt-network==33.1.0
+azure-mgmt-monitor==7.0.0
+azure-mgmt-keyvault==14.1.0
+azure-mgmt-security==7.0.0
+azure-mgmt-compute==39.0.0

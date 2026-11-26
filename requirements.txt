@@ -1,0 +1,10 @@
+# Exact versions tested with GUARDIAN 18, so a build is reproducible and pip-audit checks what actually runs.
+streamlit==1.66.1
+scikit-learn==1.9.1
+numpy==2.5.4
+requests==2.34.2
+boto3==1.43.118
+# Pulled in by other packages, pinned above the versions pip-audit reports as vulnerable.
+filelock==4.2.7
+pyasn1==0.6.5
+setuptools==84.2.1
