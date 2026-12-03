@@ -16,7 +16,7 @@
 | The AWS scan takes about 30 seconds | Expected: it checks every AWS region in parallel. |
 | Many AWS checks say "could not evaluate" after the update | Update the `GuardianReadOnly` policy with the newer `tools/aws_guardian_policy.json` (AWS setup, Part A). |
 | GCP service-account checks say a library is not installed | Run `./install.sh --gcp` again to install the newer Google libraries. |
-| A user I just created is not in the scan | Fixed in this version: users are read live. (AWS's own credential report is refreshed only every 4 hours; older versions used it.) Update the `GuardianReadOnly` policy so the live lookup is allowed. |
+| A user I just created is not in the scan | Users are read live, not from AWS's credential report, which is refreshed only every 4 hours. Update the `GuardianReadOnly` policy so the live lookup is allowed. |
 | GuardDuty or Security Hub shows "could not evaluate" | Open **Details**: the evidence now states the reason. `AccessDenied` means the policy is missing; update it (AWS setup, Part A). |
 | GCP hunt says only a few activity windows | The high-confidence rules still ran and any rule alerts are shown. For the statistical models, run `tools/generate_lab_activity.py baseline --cloud gcp --project ID` for an hour or two, or use the Simulation lab. |
 | The scanner user shows as a "burst of discovery calls" | The checkbox "Set aside GUARDIAN's own read-only scan calls" (Threat Hunting) is on by default for AWS and removes this. If it is off, turn it on. |

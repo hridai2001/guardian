@@ -474,7 +474,7 @@ def test_securebert_ships_pinned_by_default():
 
 
 def test_version_4_database_is_upgraded_and_keeps_its_rows(tmp_path, monkeypatch):
-    """A v12 database is upgraded in place with a backup; nothing it holds, demo rows included, is deleted."""
+    """A schema 4 database is upgraded in place with a backup; nothing it holds, demo rows included, is deleted."""
     p = tmp_path / "v4.db"
     monkeypatch.setattr(db, "DB_PATH", p)
     db.init_db()
@@ -482,7 +482,7 @@ def test_version_4_database_is_upgraded_and_keeps_its_rows(tmp_path, monkeypatch
     db.save_scan("GCP", [], "demo", "demo fixtures", {}, inventory={"counts": {}})
     db.save_advisories([{"advisory_id": "DEMO:1", "title": "d", "source": "DEMO", "mitre_technique": "-", "text": "x"},
                         {"advisory_id": "NVD:CVE-2026-1", "title": "n", "source": "NVD", "mitre_technique": "-", "text": "y"}], {})
-    with sqlite3.connect(p) as c:                         # make it look like v12 wrote it
+    with sqlite3.connect(p) as c:                         # make it look like an older build wrote it
         c.execute("ALTER TABLE advisories DROP COLUMN vendor")
         c.execute("ALTER TABLE advisories DROP COLUMN product")
         c.execute("PRAGMA user_version = 4")

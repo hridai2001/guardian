@@ -12,7 +12,9 @@ def _never_touch_the_real_database_or_exports(tmp_path, monkeypatch):
     from modules import auth, db, exports, ingest, threat_intel
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "guardian_test.db")
     monkeypatch.setattr(auth, "LOCKOUT_PATH", tmp_path / "lockout.json")
-    # older tests use one-word advisory text; the too-little-text gate has its own tests in test_v18.py
+    # tests that run a command-line tool switch on CLI mode; every test starts without it, whatever ran before
+    monkeypatch.setattr(auth, "_cli_mode", False)
+    # older tests use one-word advisory text; the too-little-text gate has its own tests in test_read_only_guards_and_review.py
     monkeypatch.setattr(threat_intel, "MIN_TEXT_WORDS", 0)
     # this shell may hold real cloud credentials; a test must never see them or the real secrets file
     for name in ("AZURE_TENANT_ID", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "AZURE_SUBSCRIPTION_ID", "GCP_PROJECT_ID",
@@ -21,7 +23,7 @@ def _never_touch_the_real_database_or_exports(tmp_path, monkeypatch):
     monkeypatch.setattr("modules.creds.SECRETS_PATH", tmp_path / "secrets.toml")
     monkeypatch.setenv("GUARDIAN_INGEST_ROOT", str(tmp_path))
     monkeypatch.setattr(exports, "EXPORT_DIR", tmp_path / "exports")
-    # version 21: the real expected-administrator list (data/, the author's account) must never reach a test
+    # the real expected-administrator list (data/, the author's account) must never reach a test
     monkeypatch.setattr("modules.anomaly_hunt.EXPECTED_ADMINS_FILE", tmp_path / "expected_administrators.txt")
     if hasattr(ingest, "SPOOL_DIR"):
         monkeypatch.setattr(ingest, "SPOOL_DIR", tmp_path / "exports" / "ingested")

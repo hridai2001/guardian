@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run ScoutSuite against an AWS account so its report can be compared with GUARDIAN's AWS scan.
-# ScoutSuite is the independent open-source baseline for hypothesis pair 1 (GUARDIAN vs ScoutSuite).
+# ScoutSuite is the independent open-source baseline for the misconfiguration comparison (GUARDIAN vs ScoutSuite).
 #
 # Usage:   tools/run_scoutsuite_aws.sh <PROFILE_OR_empty> [output-dir]
 #          tools/run_scoutsuite_aws.sh ""            # uses AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY from the environment

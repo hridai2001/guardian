@@ -8,7 +8,7 @@ same scans, hunts and exports as the dashboard buttons. Cloud access is read-onl
 GUARDIAN_CYCLE_START (UTC, "YYYY-MM-DD HH:MM:SS") is set by tools/run_thesis_cycle.sh. With it, every step after the scan
 uses only scans and ScoutSuite reports made since that moment: an older one (left by a failed scan or ScoutSuite run) is
 refused, named in cycle_results.json, and the step exits non-zero. A step also exits non-zero when any cloud inside it
-failed, even if the other clouds worked (version 20; version 19 reported such steps as OK).
+failed, even if the other clouds worked.
 """
 import json
 import os
@@ -113,7 +113,7 @@ def forget(key):
 
 def do_scan():
     """Scans every cloud. Only clouds scanned successfully NOW are exported: a failed scan never re-exports the previous
-    scan under a new file name (version 19 did)."""
+    scan under a new file name."""
     out, done = {}, []
     for cloud in CLOUDS:
         try:
@@ -174,7 +174,7 @@ def do_hunt(hours=HUNT_HOURS, cap=20000):
 
 
 def expected_admins_record():
-    """Version 21 (W3): what the hunt treated as expected administrators. The identities themselves are personal data
+    """What the hunt treated as expected administrators. The identities themselves are personal data
     (data/ is never committed), so only their number and the file's hash are recorded."""
     import hashlib
     path = anomaly_hunt.EXPECTED_ADMINS_FILE
@@ -287,7 +287,7 @@ def do_flaws(folder):
 def do_stratus(path):
     """Hunting detection rate and MTTD on the Stratus Red Team runs labelled in `path` (the author's file; never changed here).
     Uses this cycle's hunt: its saved alerts and its spooled audit events. No cloud call. A cloud with no real detonation
-    gets no rate. A copy of the labels file goes into exports/ so the package carries its ground truth."""
+    gets no rate. A copy of the labels file goes into exports/ so the package carries its reference labels."""
     import hashlib
     raw = Path(path).read_bytes()
     parsed = stratus_labels.parse(raw.decode("utf-8"))
@@ -352,7 +352,7 @@ def do_scorecard():
 
 def do_benchmark(label="start"):
     """A fixed CPU workload, timed at the start and end of each cycle, so a slower machine is visible in the results
-    (version 20: the v19 cycle 2 slowdown could only be inferred afterwards)."""
+    and need not be inferred afterwards."""
     res = timing.cpu_benchmark(timing.BENCHMARK_ROUNDS, timing.BENCHMARK_REPEATS)
     print(f"cpu benchmark ({label}): median {res['seconds']} s over {res['repeats']} repeats "
           f"(min {res['min_seconds']}, max {res['max_seconds']}) for a fixed workload")

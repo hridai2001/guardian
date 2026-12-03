@@ -3,7 +3,7 @@ GUARDIAN -- control-level scoring.
 
 A scan stores one row per resource (or per region), so a single setting that is off in all 17 AWS regions
 produces 17 failed rows. Counting rows therefore measures how many regions an account has, not how many
-distinct weaknesses it has: in the version 12 live scan, three default-VPC findings repeated across 17 regions
+distinct weaknesses it has: in one live scan, three default-VPC findings repeated across 17 regions
 made up 51 of 76 AWS failures. Every score and headline count is therefore computed per CONTROL (one control,
 one vote), and the number of affected resources is reported next to it.
 

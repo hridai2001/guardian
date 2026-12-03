@@ -76,8 +76,8 @@ CIS_MAP: Dict[str, Dict] = {
                   "title": "Full \"*:*\" administrative privileges are not attached (GUARDIAN checks AdministratorAccess "
                            "attached directly to users; AWS-IAM-15 checks every attached policy)"},
     "AWS-IAM-12": {"confidence": "verified", "sections": {"v5.0.0": "1.19", "v3.0.0": "1.20"},
-                  "title": "Ensure that IAM External Access Analyzer is enabled for all regions (from version 17 "
-                           "GUARDIAN checks every region)"},
+                  "title": "Ensure that IAM External Access Analyzer is enabled for all regions (GUARDIAN checks "
+                           "every region)"},
     "AWS-IAM-16": {"confidence": "not mapped", "sections": {}, "title": "IAM group with no users"},
     "AWS-S3-05": {"confidence": "verified", "sections": {"v5.0.0": "2.1.1", "v3.0.0": "2.1.1", "v1.4.0": "2.1.2"},
                  "title": "Ensure S3 bucket policy is set to deny HTTP requests"},
@@ -139,8 +139,8 @@ CIS_MAP: Dict[str, Dict] = {
     "GCP-IAM-02": {"confidence": "approximate", "sections": {"v4.0": "1.5"},
                   "title": "Service account should have no admin privileges (default service accounts hold Editor)"},
     "GCP-IAM-03": {"confidence": "not mapped", "sections": {},
-                  "title": "Owner role granted to user accounts (no CIS section; version 13 wrongly cited 1.8, which "
-                           "covers separation of duties for service-account roles)"},
+                  "title": "Owner role granted to user accounts (no CIS section; 1.8 covers "
+                           "separation of duties for service-account roles, a different topic)"},
     "GCP-IAM-04": {"confidence": "verified", "sections": {"v4.0": "1.4 / 1.7"},
                   "title": "Only GCP-managed service account keys exist; user-managed keys are rotated every 90 days"},
     "GCP-STO-01": {"confidence": "verified", "sections": {"v4.0": "5.1"},
@@ -154,7 +154,7 @@ CIS_MAP: Dict[str, Dict] = {
                   "title": "Cloud Audit Logging is configured properly (admin activity and data read/write)"},
     "GCP-LOG-02": {"confidence": "verified", "sections": {"v4.0": "2.2"},
                   "title": "Sinks are configured for all log entries"},
-    # Added in version 13, per Prowler's cis_4.0_gcp.json (fetched 2026-10-22).
+    # Per Prowler's cis_4.0_gcp.json (fetched 2026-10-22).
     "GCP-MON-01": {"confidence": "verified", "sections": {"v4.0": "2.4"},
                   "title": "Ensure log metric filter and alerts exist for project ownership assignments/changes"},
     "GCP-MON-02": {"confidence": "verified", "sections": {"v4.0": "2.5"},

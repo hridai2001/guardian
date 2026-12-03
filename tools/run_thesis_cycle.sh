@@ -8,13 +8,13 @@
 #   BASELINE_CLOUDS="aws gcp"   (default) Azure is left out: its Activity Log does not record read calls, so a read-only
 #                               baseline cannot reach it. The Azure burst still runs, as evidence of exactly that.
 #
-# Order (version 18): checks, baseline on every cloud, scans and ScoutSuite, bursts, wait for the logs, hunts, threat
-# intelligence, comparison, flaws.cloud, ground truth, scorecard, permissions and secret scan. guardian.db is packaged only
+# Order: checks, baseline on every cloud, scans and ScoutSuite, bursts, wait for the logs, hunts, threat
+# intelligence, comparison, flaws.cloud, reference labels, scorecard, permissions and secret scan. guardian.db is packaged only
 # afterwards, by tools/package_results.sh, so the package holds every run. A failed step is reported and the rest continue,
 # EXCEPT the preflight: when it fails (a cloud does not answer, or this machine's clock is more than 60 s off a cloud's),
-# the cycle stops before touching anything (version 20).
+# the cycle stops before touching anything.
 #
-# Version 20 also: ScoutSuite writes to a new folder per cycle (scoutsuite_run/cycle_<stamp>), so a second cycle never
+# Also: ScoutSuite writes to a new folder per cycle (scoutsuite_run/cycle_<stamp>), so a second cycle never
 # meets ScoutSuite's overwrite prompt; a step that fails for one cloud is FAIL, not OK; later steps refuse scans and
 # reports older than this cycle; the log shows each failed step's real exit code; and the clock is checked against
 # every cloud again at the end, which catches a clock that stopped during a pause and was never corrected.
@@ -27,7 +27,7 @@ LOG_WAIT="${LOG_WAIT:-900}"
 STAMP="$(date +%Y%m%d_%H%M%S)"
 SCOUT_DIR="${SCOUT_DIR:-./scoutsuite_run/cycle_$STAMP}"
 FLAWS_DIR="${FLAWS_DIR:-data/flaws_dataset}"
-STRATUS_LABELS="${STRATUS_LABELS:-data/stratus_labels.txt}"   # the author's labels of the Stratus Red Team runs (v20)
+STRATUS_LABELS="${STRATUS_LABELS:-data/stratus_labels.txt}"   # the author's labels of the Stratus Red Team runs
 umask 077
 mkdir -p logs
 chmod 700 logs
@@ -43,7 +43,7 @@ clock_note() {  # wall clock beside the guest's own uptime: if wall time runs ah
 step() {        # step <name> <command...>; returns the command's exit code
   local name="$1" rc=0; shift
   echo "=== $(clock_note) START $name" | tee -a "$LOG"
-  "$@" >>"$LOG" 2>&1 || rc=$?       # read the code here: "$(clock_note)" below would reset $? (v19 logged "exit 0")
+  "$@" >>"$LOG" 2>&1 || rc=$?       # read the code here: "$(clock_note)" below would reset $? and log "exit 0"
   if (( rc == 0 )); then
     echo "=== $(clock_note) OK    $name" | tee -a "$LOG"
   else
@@ -83,7 +83,7 @@ secure_outputs() {
 }
 
 time_sync_note() {   # what this machine believes about its clock. Only the check against the clouds is authoritative:
-  # after a pause, timesyncd and chrony may still say "synchronised" until their next poll (v20 cycle 1).
+  # after a pause, timesyncd and chrony may still say "synchronised" until their next poll.
   echo "=== time sync ($1): NTPSynchronized=$(timedatectl show -p NTPSynchronized --value 2>/dev/null || echo unknown)" | tee -a "$LOG"
   if command -v chronyc >/dev/null 2>&1; then
     chronyc -n tracking 2>/dev/null | grep -E '^(Reference ID|System time|Last offset|Leap status)' | sed 's/^/    chrony: /' | tee -a "$LOG"

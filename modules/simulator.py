@@ -1,5 +1,5 @@
 """
-GUARDIAN -- labelled activity simulator with ground truth.
+GUARDIAN -- labelled activity simulator with reference labels.
 
 Generates days of realistic cloud audit activity (people working office hours, a CI pipeline, a nightly
 backup job) and injects known attack scenarios. The events use exactly the same shape as the real log

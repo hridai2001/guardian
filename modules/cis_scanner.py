@@ -5,7 +5,7 @@ Connectors collect raw facts from a cloud account; the evaluators here turn thos
 A fact of None means "the check could not run" (access denied, API not enabled, and so on). That is reported
 as status 'unknown' and excluded from scores: an unverified check is never shown as a pass.
 
-Every real resource gets its own row (version 14 dropped the "16 of 17 regions compliant" summary rows), so
+Every real resource gets its own row (no "16 of 17 regions compliant" summary rows), so
 resource counts are true counts that can be compared with other tools. When nothing of a kind exists (no
 buckets, no EC2 instances), the control gets one 'na' (not applicable) row: shown and exported, never scored.
 Every row carries evidence saying why it passed or failed. Control IDs are GUARDIAN-internal;
@@ -174,7 +174,7 @@ class _Adder:
 
 def _root_use_evidence(root: dict) -> str:
     """Where the root-use verdict came from. The IAM credential report can be up to 4 hours old, so CloudTrail
-    event history (seconds to minutes behind) is cited first when it was read. From version 17 the latest root
+    event history (seconds to minutes behind) is cited first when it was read. The latest root
     activity is given as a time ("2026-10-22 18:58 UTC, 13 hours before this scan") rather than "today", and the
     sign-in names the region whose sign-in endpoint recorded it."""
     if "last_used_days" not in root:
@@ -350,7 +350,7 @@ def evaluate_aws(f: Dict[str, Any]) -> List[Finding]:
     aa_rem = "In the IAM console choose Access Analyzer > Create analyzer (the external-access analyzer is free)."
     aa_regions = {r: d for r, d in (f.get("regions") or {}).items() if "access_analyzer" in d}
     if aa_regions:
-        # CIS asks for an analyzer in every region (version 16 read the home region only and reported that as a pass)
+        # CIS asks for an analyzer in every region (reading the home region only would report a pass too early)
         def analyzer(d):
             v = d.get("access_analyzer")
             return None if v is None else [("IAM Access Analyzer", not v,
@@ -390,7 +390,7 @@ def evaluate_aws(f: Dict[str, Any]) -> List[Finding]:
              "MFA Delete not enabled", False,
              "Enable versioning with MFA Delete (only the root user can, with the AWS CLI and the root MFA device).")):
         if cid == "AWS-S3-06" and blist and not any("mfa_delete" in b for b in blist):
-            continue                                    # facts from before version 14
+            continue                                    # facts saved by an older build
         add.each(cid, desc, "Storage", sev, rem, b_items(key, yes, no, bad_when), "no S3 buckets", "S3 buckets",
                  add.errors.get("AWS-S3-01", ""))
 
@@ -687,7 +687,7 @@ def evaluate_azure(f: Dict[str, Any]) -> List[Finding]:
     add("AZ-IAM-01", "Multi-factor authentication is not enforced for every privileged role", "IAM", "critical",
         None, f"subscription {sub}",
         "Require MFA for every privileged Entra ID role with a Conditional Access policy "
-        "(this needs Entra ID P1/P2 licensing to verify and is not evaluated by this version).")
+        "(this needs Entra ID P1/P2 licensing to verify and is not evaluated by GUARDIAN).")
 
     guests, rem_g = f.get("guest_admins"), ("Remove privileged role assignments from guest accounts, or replace "
                                             "the guest with a reviewed internal account.")
@@ -885,7 +885,7 @@ def demo_facts(cloud: str) -> Dict[str, Any]:
                                                 "imds_required": False, "public_ip": True}],
                                  "volumes": [{"id": "vol-demo01", "encrypted": False, "attached": True}],
                                  "lambda_count": 2, "sns_count": 1, "sqs_count": 1, "dynamodb_count": 1})
-        for r, d in reg.items():                    # version 14 facts: every SG, NACL and VPC by name
+        for r, d in reg.items():                    # every SG, NACL and VPC by name
             vpc, default = d["vpcs_without_flow_logs"][0], d["default_sgs_open"][0]
             opened = {g["id"]: g["ports"] for g in d["open_sgs"]}
             custom = [g["id"] for g in d["open_sgs"]] + (["sg-web01"] if r == "us-east-1" else [])
@@ -896,7 +896,7 @@ def demo_facts(cloud: str) -> Dict[str, Any]:
             d["unused_sgs"] = [g for g in custom if g == "sg-web01"]
             d["vpcs"] = [vpc]
             d["nacls"] = [{"id": f"acl-{vpc[4:]}", "default": True, "vpc": vpc, "open": "22, 3389"}]
-            d["access_analyzer"] = r == "us-east-1"     # version 17: per region; the demo has one in the home region
+            d["access_analyzer"] = r == "us-east-1"     # per region; the demo has one in the home region
         buckets = [{"name": "demo-public-bucket", "public": True, "versioning": False, "logging": False, "ssl_only": False,
                     "mfa_delete": False},
                    {"name": "demo-private-bucket", "public": False, "versioning": True, "logging": True, "ssl_only": True,

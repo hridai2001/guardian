@@ -201,8 +201,8 @@ def section_rows(scans: dict, runs: dict):
 def advisory_rows(scored, advisories: list, verdicts: dict, engine: str, other=None, other_engine: str = ""):
     """One row per scored advisory, in rank order. scored is the engine's full output, not just what the page shows.
     other (optional) is a second engine's full output for the same advisories; its rank, priority, text score and
-    matched finding go into the other_engine_* columns, so one export carries both engines (version 16's export held
-    only the engine selected on the page, so a run ranked with TF-IDF left no SecureBERT ranking behind)."""
+    matched finding go into the other_engine_* columns, so one export carries both engines (a run ranked with TF-IDF
+    still leaves a SecureBERT ranking behind)."""
     from modules.threat_intel import is_high
     by_id = {a["advisory_id"]: a for a in advisories}
     o_by = {s.advisory_id: (i, s) for i, s in enumerate(other or [], start=1)}

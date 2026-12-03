@@ -1,15 +1,15 @@
 """
-GUARDIAN -- timing of long steps (version 19).
+GUARDIAN -- timing of long steps.
 
 step(name) logs, for one step: wall time, CPU time, resident memory before and after, and the number and total duration of
-garbage-collector runs during it, one line per step on stderr (the cycle log). Added to find the cause of the 1 h 56 min
-flaws.cloud export in the first v18 cycle: wall time far above CPU time points to waiting (disk, swap); CPU time dominated by
+garbage-collector runs during it, one line per step on stderr (the cycle log). It separates the possible causes of a slow step,
+such as a long flaws.cloud export: wall time far above CPU time points to waiting (disk, swap); CPU time dominated by
 garbage collection points to the collector.
 
 Wall time here comes from two clocks. The monotonic clock (time.perf_counter) does not advance while the whole virtual
 machine is paused, for example while the host laptop sleeps, but the wall clock (time.time) jumps forward on resume. A
-"paused" figure well above zero therefore means the machine was not running during the step. That, not the code, explains
-the v18 slowdown: the export re-ran in 35 s, and the guest's own clocks show at least 86 minutes of that day missing.
+"paused" figure well above zero therefore means the machine was not running during the step. In one lab cycle this
+explained a slow export: it re-ran in 35 s, and the guest's own clocks showed at least 86 minutes of that day missing.
 """
 
 import gc
@@ -89,10 +89,9 @@ def _workload(rounds: int) -> str:
 def cpu_benchmark(rounds: int = BENCHMARK_ROUNDS, repeats: int = BENCHMARK_REPEATS) -> dict:
     """A fixed, deterministic CPU workload (hashing and dictionary work, like the export loop), timed `repeats` times.
 
-    Version 20. In the second v19 cycle every CPU-bound step ran 1.5 to 2.8 times slower than in the first with the same
-    work done, and the cause could only be inferred afterwards. The cycle times this at its start and end and keeps the
-    figures in cycle_results.json. The first v20 version ran 400,000 rounds once (0.04 to 0.07 s), which was too short to
-    mean anything; this one runs about 3 s in all and reports the median with the spread, so one noisy repeat cannot
+    A slower machine can make every CPU-bound step run 1.5 to 2.8 times slower with the same work done, which can
+    otherwise only be inferred afterwards. The cycle times this at its start and end and keeps the figures in
+    cycle_results.json. A single short run (0.04 to 0.07 s) is too short to mean anything, so this runs about 3 s in all and reports the median with the spread, so one noisy repeat cannot
     decide the result. The digest proves every repeat did the same work.
     """
     from statistics import median

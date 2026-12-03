@@ -1,13 +1,13 @@
 """
-GUARDIAN -- misconfiguration detection rate against known ground truth.
+GUARDIAN -- misconfiguration detection rate against known reference labels.
 
-The ground truth is the list of weaknesses planted ON PURPOSE by tools/seed_aws_lab.py and tools/seed_gcp_lab.sh, taken from
-what those scripts do. For Azure there is no seeding script in version 18: the Azure entries are exactly the lab resources the author
+The reference labels are the list of weaknesses planted ON PURPOSE by tools/seed_aws_lab.py and tools/seed_gcp_lab.sh, taken from
+what those scripts do. For Azure there is no seeding script: the Azure entries are exactly the lab resources the author
 created by hand in the portal (resource group guardian-lab-rg: NSG guardian-lab-nsg-example, storage account guardianlabexample
-with the empty anonymous container guardian-lab-public), and they count only once they exist and are verified. It is written by GUARDIAN's author (author-written ground truth):
+with the empty anonymous container guardian-lab-public), and they count only once they exist and are verified. It is written by GUARDIAN's author (author-written reference labels):
 it shows the scanner finds what was planted, not how it would do on an unknown account. It measures detection only.
 
-Only weaknesses VERIFIED TO EXIST count (version 18, the author's decision). A planted item is verified when ScoutSuite, an
+Only weaknesses VERIFIED TO EXIST count (the author's decision). A planted item is verified when ScoutSuite, an
 independent tool, flags the same resource with a rule that checks that weakness (VERIFY_RULES; tool_compare.flagged_objects).
 Every other planted item is listed with the reason it does not count:
 
@@ -54,7 +54,7 @@ SEEDED = {
         ("Bucket readable by allUsers", "GCP-STO-01", r"{account}-guardian-lab",
          ("cloudstorage-bucket-allUsers",), "seed_gcp_lab.sh add-iam-policy-binding allUsers"),
     ],
-    "Azure": [      # created by hand by the author in the portal, resource group guardian-lab-rg (no seeding script in v18)
+    "Azure": [      # created by hand by the author in the portal, resource group guardian-lab-rg (no seeding script)
         ("NSG allowing SSH from Any", "AZ-NET-01", r"guardian-lab-nsg-example",
          ("network-security-groups-rule-inbound-SSH",), "The author, portal: NSG guardian-lab-nsg-example, inbound allow SSH from Any"),
         ("NSG allowing RDP from Any", "AZ-NET-02", r"guardian-lab-nsg-example",

@@ -1,8 +1,8 @@
-# Shared by tools/run_scoutsuite_{aws,gcp,azure}.sh (version 20). Sourced, not run.
+# Shared by tools/run_scoutsuite_{aws,gcp,azure}.sh. Sourced, not run.
 #
 # ScoutSuite asks "File ... already exists. Do you want to overwrite it (y/n)?" when its output folder already holds a
-# report. In the second v19 cycle that prompt met a closed input and the GCP and Azure runs ended with exit 109 and no
-# new report, while the old report stayed in place and was compared as if it were new. So:
+# report. If that prompt meets a closed input, the run ends with exit 109 and no new report, while the old report stays
+# in place and could be compared as if it were new. So:
 #   - a folder that already holds a report is refused before anything runs (the cycle gives each run a new folder);
 #   - ScoutSuite's input is /dev/null, so if it ever asks anything it fails at once instead of waiting;
 #   - after the run, a results file written by THIS run must exist, or the script fails.

@@ -76,7 +76,7 @@ def services_html(services: List[dict], T: dict) -> str:
     for s in services:
         what, note = s.get("detail") or "", s.get("note") or ""
         if not note and s["status"] == "unknown" and ("error occurred" in what.lower() or "exception" in what.lower()):
-            # scans saved before version 13 kept the raw API error in the 'what it does' column
+            # scans saved by an older build kept the raw API error in the 'what it does' column
             what, note = "", ("Not activated: this account is not subscribed to the service"
                               if "SubscriptionRequired" in what else "Could not be read (see Scan Results)")
         status = Raw(status_badge(s["status"]) + (f"<div style='font-size:10px;color:{T['MUTED']};margin-top:3px'>"

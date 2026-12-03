@@ -1,8 +1,8 @@
 """
 GUARDIAN -- secret scrubbing for everything written to the database, an export or a log.
 
-CloudTrail records carry the caller's access key ID in userIdentity.accessKeyId, so before version 18 every exported
-event held one, and ScoutSuite's results list every user's key IDs. A key ID alone cannot sign a request, but it does
+CloudTrail records carry the caller's access key ID in userIdentity.accessKeyId, so without redaction every exported
+event would hold one, and ScoutSuite's results list every user's key IDs. A key ID alone cannot sign a request, but it does
 identify a credential and it matches the patterns a secret scanner looks for. Each one is replaced by a stable short
 hash, so an analyst can still see that two calls used the same key without the file holding the key ID.
 """

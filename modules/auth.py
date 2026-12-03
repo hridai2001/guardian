@@ -2,8 +2,7 @@
 GUARDIAN -- role-based login.
 
 Three accounts exist: owner, manager and junior. Each signs in with its own password and sees only what its
-role allows (see PERMISSIONS). Earlier versions had only an optional shared password that was off unless
-configured, so most runs never showed a login screen at all. From this version the login is always on.
+role allows (see PERMISSIONS). The login is always on.
 
 Storage: .streamlit/users.json holds, per user, a random 16-byte salt and a PBKDF2-HMAC-SHA256 hash (200,000
 iterations). No password is stored in plain text. If the file does not exist, GUARDIAN shows a one-off setup
@@ -11,8 +10,7 @@ screen that asks for the three passwords before anything else is reachable.
 
 Limits, stated plainly: sessions live in Streamlit session state, passwords travel over whatever transport
 Streamlit is served on (use HTTPS or an SSH tunnel on a shared network) and there is no multi-factor step. Failed
-attempts are counted per account in .streamlit/lockout.json, so a restart does not clear a lockout (version 17 kept
-them in process memory). Roles are enforced inside the functions that act (require() and the @requires decorator), not
+attempts are counted per account in .streamlit/lockout.json, so a restart does not clear a lockout. Roles are enforced inside the functions that act (require() and the @requires decorator), not
 only by hiding widgets; the SQLite file and secrets.toml are not protected from someone with shell access.
 
 GUARDIAN_AUTH_DISABLED=1 skips the login and acts as owner. It exists for the automated test-suite and is ignored

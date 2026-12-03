@@ -77,10 +77,9 @@ def fetch_aws_events(hours: int = 72, max_events: int = 3000, info: dict = None,
     only returns the management events that happened in it (global services such as IAM appear in us-east-1),
     so reading just the home region would miss, for example, instances launched in an unused region.
 
-    Two passes per region (version 16). Write events (ReadOnly = false) are read first, up to write_cap; read-only
-    events are read second, up to max_events. Before version 16 one newest-first pass was capped at max_events,
-    and scanners' read calls (GUARDIAN's, ScoutSuite's) filled the cap in the home region, so a 7-day look-back
-    there only reached back about two days. Writes -- where account changes and most attacks show up -- are now
+    Two passes per region. Write events (ReadOnly = false) are read first, up to write_cap; read-only events are
+    read second, up to max_events. With one newest-first pass capped at max_events, scanners' read calls (GUARDIAN's,
+    ScoutSuite's) can fill the cap in the home region, so a 7-day look-back there may reach back only about two days. Writes -- where account changes and most attacks show up -- are now
     never crowded out by reads. info (if given) receives what was read, capped or unreadable in each region."""
     session, home = cc.aws_session()
     end = datetime.now(timezone.utc)

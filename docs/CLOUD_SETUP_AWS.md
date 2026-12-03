@@ -18,13 +18,13 @@ Words used: **IAM** is AWS's user and permission service. A **policy** is a list
    right-click, Copy.) The box should now show no red error marks and "Errors: 0" at the bottom.
 6. Click **Next**. Name it `GuardianReadOnly`. Click **Create policy**.
 
-If you already created `GuardianReadOnly` with an older version of the file, open it in IAM > Policies >
-GuardianReadOnly > Edit, replace the JSON in the same way, and save. The new version adds read access for the wider scan.
-Version 13 adds five read-only actions: `cloudtrail:GetEventSelectors` (S3 data-event check) and `kms:ListKeys`,
+If you already created `GuardianReadOnly` from an older copy of the file, open it in IAM > Policies >
+GuardianReadOnly > Edit, replace the JSON in the same way, and save. The policy includes these read-only actions,
+among others: `cloudtrail:GetEventSelectors` (S3 data-event check) and `kms:ListKeys`,
 `kms:ListAliases`, `kms:DescribeKey`, `kms:GetKeyRotationStatus` (KMS key rotation check). Without them those two
 checks are reported "could not evaluate"; everything else still works. If the scanner user also has the AWS-managed
 **SecurityAudit** policy (as for ScoutSuite), these are already covered.
-Version 14 adds five more: `iam:ListVirtualMFADevices` (root hardware MFA), `iam:GetPolicyVersion` (policies that
+It also includes `iam:ListVirtualMFADevices` (root hardware MFA), `iam:GetPolicyVersion` (policies that
 allow `*:*`), `iam:GetGroup` (empty groups), `ec2:DescribeNetworkAcls` (network ACLs open on admin ports) and
 `ec2:DescribeNetworkInterfaces` (unused security groups). SecurityAudit covers these too.
 

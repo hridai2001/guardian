@@ -6,7 +6,7 @@ Preflight for a thesis cycle. Two parts, both read-only:
            anything the cycle runs. It makes no network call. The seeding scripts are listed as "never run by the cycle".
   live     asks each cloud who we are, through GUARDIAN's own connectors only. Nothing else is called.
   clock    compares this machine's clock with the Date header of one read-only reply from each cloud, and fails when
-           they differ by more than 60 seconds (version 20; in v19 cycle 2 a clock 18 min 47 s slow made AWS refuse
+           they differ by more than 60 seconds (in one lab cycle a clock 18 min 47 s slow made AWS refuse
            every request).
 
 Exit code 0 means the static audit is clean, every cloud answered and every clock agrees. `--static-only` skips the

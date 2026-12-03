@@ -1,4 +1,4 @@
-# Google Cloud support. Since version 15 GUARDIAN calls every Google API over plain REST (so each request carries
+# Google Cloud support. GUARDIAN calls every Google API over plain REST (so each request carries
 # the GUARDIAN user-agent tag that Cloud Audit Logs records); only Google's sign-in library is needed.
 google-auth==2.62.0
 requests==2.34.2

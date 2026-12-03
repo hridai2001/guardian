@@ -1,7 +1,7 @@
 """
-GUARDIAN -- labelled attack runs (Stratus Red Team) for hunting detection rate and MTTD on GCP and Azure (version 20).
+GUARDIAN -- labelled attack runs (Stratus Red Team) for hunting detection rate and MTTD on GCP and Azure.
 
-Ground truth: data/stratus_labels.txt, written by the author after running Stratus Red Team by hand in Cloud Shell on 2026-11-03.
+Reference labels: data/stratus_labels.txt, written by the author after running Stratus Red Team by hand in Cloud Shell on 2026-11-03.
 GUARDIAN did not run Stratus and does not change the file. Its lines are:
 
     <CLOUD> <technique> START <YYYY-MM-DDTHH:MM:SSZ>

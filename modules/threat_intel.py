@@ -9,7 +9,7 @@ Two signals are combined, and both are shown next to every advisory:
    changes the vectoriser only. The rationale terms are the words present in BOTH the advisory and the profile.
 
 2. Applicability (the stack signal). Text similarity alone rewards advisories that merely use the same security
-   vocabulary ("authentication", "credentials") whatever product they are about: in the version 12 live run the
+   vocabulary ("authentication", "credentials") whatever product they are about: in an early live run the
    top five were Spinnaker, Himmelblau, Vasion Print, draw.io and Prowler, none of which the scanned accounts
    run. Applicability asks a narrower question -- is the advisory about something this stack actually contains?
    -- using the advisory's vendor and product and the services found in the Inventory:
@@ -24,13 +24,13 @@ Two signals are combined, and both are shown next to every advisory:
        0.15  about a cloud provider that is not connected
 
    Priority = 0.5 x text similarity + 0.5 x applicability, so neither signal can rank an advisory on its own.
-   The weights are a design choice, stated here so they can be reported and varied. Version 14 lowered "a product
-   of your provider that you do not run" from 0.60 to 0.40: in the version 13 live run that band filled 13 of the
-   15 high-priority places with services the account does not use. It stays just above a general advisory,
+   The weights are a design choice, stated here so they can be reported and varied. "A product of your provider that
+   you do not run" scores 0.40, not higher: at 0.60 that band filled 13 of the 15 high-priority places in a live run
+   with services the account does not use. It stays just above a general advisory,
    because a provider-side flaw can still matter (shared SDKs, the console), but below a campaign aimed at the
-   cloud you use. These values should be revisited once expert ratings exist.
+   cloud you use. The values can be revisited with rated data.
 
-Too little text (version 18): some OTX pulses are a name and nothing else ("Midwest Malware"), so there is no text to
+Too little text: some OTX pulses are a name and nothing else ("Midwest Malware"), so there is no text to
 compare. Such an advisory gets no text score, is marked "too little text", is left out of the length check and of the
 feed normalisation, and its priority rests on applicability alone, so it can never reach high priority.
 
@@ -61,14 +61,14 @@ TEXT_WEIGHT, STACK_WEIGHT = 0.5, 0.5
 HIGH_PRIORITY = 0.6
 # An advisory is labelled high priority only when it is also about something the stack contains or a cloud it uses
 # (applicability 0.6 or more). The text score is rescaled so the best match in every run is 1.0, so without this
-# floor 0.5 x 1.0 + 0.5 x 0.2 reached 0.6 for any third-party product: in the version 16 live run every
+# floor 0.5 x 1.0 + 0.5 x 0.2 would reach 0.6 for any third-party product: in one live run every
 # high-priority advisory (Amazon Harmonix, AWS VPN Client for macOS, the AWS SDK for Ruby, the OpenBao AWS plugin)
 # concerned something the lab does not run, while the one pulse about a service it does run scored 0.58.
-# Version 19 raises this to 0.8, so the advisory must concern a SERVICE the scanned inventory contains (0.8 names one, 1.0 is
-# about one). Merely naming a cloud you use (0.6) no longer qualifies: in the first v18 cycle all three high-priority
-# advisories were threat campaigns that only named a cloud, one of them a Chilean phishing campaign that mentioned Azure.
+# The threshold is 0.8, so the advisory must concern a SERVICE the scanned inventory contains (0.8 names one, 1.0 is
+# about one). Merely naming a cloud you use (0.6) does not qualify: with that lower floor, all three high-priority
+# advisories in one lab cycle were threat campaigns that only named a cloud, one of them a Chilean phishing campaign that mentioned Azure.
 HIGH_APPLICABILITY = 0.8
-HIGH_APPLICABILITY_V18 = 0.6       # kept only to report the before/after counts
+HIGH_APPLICABILITY_V18 = 0.6       # the lower floor, kept only to report how many advisories it would add
 
 
 def is_high(s, min_applicability: float = None) -> bool:
@@ -127,7 +127,7 @@ def build_stack_profile(findings: List[dict]) -> str:
 
 def profile_parts(findings: List[dict]) -> List[str]:
     """The stack profile as separate statements, one per failing control ("AWS: Security group open to the internet on
-    admin ports"), for engines that compare an advisory with each weakness on its own (SecureBERT from version 16).
+    admin ports"), for engines that compare an advisory with each weakness on its own (SecureBERT).
     Comparing with one long concatenated profile rewarded long advisories rather than relevant ones. With no failing
     control, the clouds' own vocabulary is used so there is still something to compare with."""
     parts = sorted({f"{f['cloud']}: {f['description']}" for f in findings if f["status"] == "fail"})
@@ -139,8 +139,8 @@ _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
 def advisory_summary(adv: dict, max_words: int = 60) -> str:
     """Title plus the first sentence of the text that is not just the title again, cut to max_words. Every advisory is
-    compared at about the same length, so a long NVD description no longer scores higher just for being long
-    (version 15: within NVD, SecureBERT similarity correlated 0.90 with description length)."""
+    compared at about the same length, so a long NVD description does not score higher just for being long
+    (with full descriptions, SecureBERT similarity within NVD correlated 0.90 with description length)."""
     title = (adv.get("title") or "").strip()
     body = (adv.get("text") or "").strip()
     if body.lower().startswith(title.lower()):
@@ -181,7 +181,7 @@ POOLED_SOURCES = ("PROBE", "DEMO")    # scored against the real feeds, never nor
 
 def normalise_within_feeds(values: List[float], sources: List[str], min_size: int = 5) -> List[float]:
     """z-scores each value against the other advisories from the same feed (CISA KEV, NVD, OTX), so a feed's writing
-    style cannot lift or sink all of its advisories (version 15: NVD averaged 0.22 and CISA KEV -0.14). Feeds with
+    style cannot lift or sink all of its advisories (without it, NVD averaged 0.22 and CISA KEV -0.14 in a live run). Feeds with
     fewer than min_size advisories, and probe or demo items, are scored against all real advisories instead."""
     allv = np.array(values, dtype=float)
     real = [i for i, src in enumerate(sources) if src not in POOLED_SOURCES]
@@ -252,7 +252,7 @@ def score_advisories_matched(parts: List[str], advisories: List[Dict], top_k_ter
     within its own feed (normalise_within_feeds) and rescaled to 0-1. Only the vectoriser differs from SecureBERT,
     so comparing the two separates the effect of the MODEL from the effect of the PIPELINE. Engine tag
     "tfidf-matched". It is a comparison engine for the probe check, not the default ranking: matching short
-    summaries word for word against short statements also rewards single-word coincidences (in the version 16 data,
+    summaries word for word against short statements also rewards single-word coincidences (in one live run,
     "Nx Console" matched "console password" and an Apache Tomcat "missing encryption" CVE matched "EBS encryption")."""
     statements = [p_ for p_ in (parts or []) if p_.strip()]
     if not advisories or not statements:
@@ -371,7 +371,7 @@ def subject_of(adv: dict) -> str:
     if vendor or product:
         return product if vendor and product.lower().startswith(vendor.lower()) else \
             " ".join(x for x in (vendor, product) if x)
-    if adv.get("source") == "CISA KEV":                  # saved before version 13: "CVE-x: Vendor Product - Name"
+    if adv.get("source") == "CISA KEV":                  # older saved format: "CVE-x: Vendor Product - Name"
         m = re.match(r"^CVE-\d{4}-\d+:\s*(.+?)\s+-\s+", adv.get("title", ""))
         if m:
             return m.group(1)

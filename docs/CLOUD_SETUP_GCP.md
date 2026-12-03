@@ -55,7 +55,7 @@ These are normally on already and need no billing:
 gcloud services enable iam.googleapis.com serviceusage.googleapis.com cloudresourcemanager.googleapis.com logging.googleapis.com monitoring.googleapis.com
 ```
 
-`monitoring.googleapis.com` is used from version 13 for the eight CIS log-metric and alert checks (`GCP-MON-01` to
+`monitoring.googleapis.com` is used for the eight CIS log-metric and alert checks (`GCP-MON-01` to
 `GCP-MON-08`): GUARDIAN reads the project's log-based metrics and alert policies. A project Owner can read both; any
 other signed-in user needs the **Logs Viewer** and **Monitoring Viewer** roles. These checks are free to pass: create
 the log-based metric with the CIS filter shown in the finding, then **Create alert from metric**.

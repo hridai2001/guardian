@@ -1,5 +1,5 @@
 """
-GUARDIAN -- builds final_reports/ from ONE clean cycle (version 21). No cloud call; it only copies and summarises.
+GUARDIAN -- builds final_reports/ from ONE clean cycle. No cloud call; it only copies and summarises.
 
     venv/bin/python tools/build_final_reports.py logs/cycle_<STAMP>.log [--out <trial folder>]
 
@@ -7,7 +7,7 @@ It refuses unless the cycle log says "Failed steps: none". Every file comes from
 kind whose UTC time stamp lies between the cycle's first and last log line, and the ScoutSuite folder the log names.
 Files are copied, never moved; exports/ is not changed. final_reports/ must not exist yet (it is never overwritten).
 
-Layout (CLAUDE.md, "Final reports"):
+Layout:
   final_reports/INDEX.md               what each file is, where it came from, and its sha256
   final_reports/<AWS|GCP|Azure>/       ScoutSuite report and comparison, advisory ranking and probe check, scan exports,
                                        live hunt alerts and events, threat map, labelled-attack results, SUMMARY.md
@@ -155,7 +155,7 @@ def summary_md(cloud: str, results: dict, b: Builder) -> str:
     lines = [f"# {cloud}: summary of the final cycle", "",
              f"Cycle: exports stamped {b.start} to {b.end} UTC. Every number below is copied from this cycle's exports and "
              f"cycle_results.json; nothing is estimated.", ""]
-    lines += ["## Misconfiguration detection rate (planted lab weaknesses; ground truth written by the author)", ""]
+    lines += ["## Misconfiguration detection rate (planted lab weaknesses; reference labels written by the author)", ""]
     if truth:
         lines.append(f"- {truth.get('detected')} of {truth.get('verified')} verified planted weaknesses detected "
                      f"(rate {truth.get('rate')}); {truth.get('planted')} planted in all.")
@@ -197,7 +197,7 @@ def summary_md(cloud: str, results: dict, b: Builder) -> str:
     admin_eps = [e for e in eps if str(e.get("alert_title", "")).endswith("(expected administrator)")]
     if admin_eps:
         lines.append(f"- {len(admin_eps)} of {len(eps)} episode(s) were run under an identity on the expected-administrator "
-                     f"list (W3), so the covering alert is labelled \"(expected administrator)\" one severity step lower. "
+                     f"list, so the covering alert is labelled \"(expected administrator)\" one severity step lower. "
                      f"Detection and MTTD do not depend on the list. An identity allowlist cannot tell the administrator "
                      f"from someone using the administrator's own credentials.")
     hunt = (results.get("hunt") or {}).get(cloud, {})
@@ -273,7 +273,7 @@ def _fill(tmp, out, start, end, scout, log, results, results_path) -> Builder:
     for kind, desc in ALL_CLOUDS:
         b.export("all_clouds", kind, desc)
     if (EXPORTS / "stratus_labels_source.txt").exists():
-        b.add("all_clouds", EXPORTS / "stratus_labels_source.txt", "Ground truth for Stratus: the author's labels file, copied "
+        b.add("all_clouds", EXPORTS / "stratus_labels_source.txt", "Reference labels for Stratus: the author's labels file, copied "
               "unchanged by the cycle")
     b.add("all_clouds", results_path, "cycle_results.json of this cycle: every step's numbers")
     if b.missing:

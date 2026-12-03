@@ -160,7 +160,7 @@ venv/bin/pip install -r requirements-dev.txt
 venv/bin/python -m pytest tests -q
 ```
 
-The suite holds 411 test functions that run as 483 cases: 481 pass and 2 are skipped when the optional Google or Azure SDKs are absent. It covers the 3 scanners against simulated accounts, log parsing, the CIS citation export, the role-based login, a detection regression on simulated attacks, numerical gradient checks of the hand-written LSTM, hostile feed input, SQL-injection and HTML-injection attempts, and the interface flows.
+The suite holds 411 test functions that run as 483 cases. On the author's evaluation machine, 481 pass and 2 are skipped. On a fresh clone, expect 480 passed and 3 skipped: 2 tests need optional Google client libraries that GUARDIAN itself does not require, and 1 needs the author's private lab labels. It covers the 3 scanners against simulated accounts, log parsing, the CIS citation export, the role-based login, a detection regression on simulated attacks, numerical gradient checks of the hand-written LSTM, hostile feed input, SQL-injection and HTML-injection attempts, and the interface flows.
 
 Static checks, all of which report nothing:
 

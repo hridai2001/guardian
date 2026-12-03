@@ -12,11 +12,11 @@ states which of these triggered it, lists every rule that hit, and lists every w
 call in its windows with the call's target. Techniques are mapped to MITRE ATT&CK for
 cloud. The same code hunts AWS CloudTrail, GCP Cloud Audit Logs and the Azure Activity Log.
 
-Version 21:
-  - The burst evidence rules also look at every 5-minute span of an actor's calls, not only at the fixed windows. In
-    v20 a burst of 150 calls split 62 / 88 across a window boundary and no window reached 100 calls (W5). A fixed
-    window that qualified before still qualifies; the thresholds are unchanged.
-  - Expected administrators (W3): an "IAM policy changed" hit by an identity listed in
+Burst rules and expected administrators:
+  - The burst evidence rules look at every 5-minute span of an actor's calls, not only at the fixed windows, so a
+    burst that falls across a window boundary (for example 150 calls split 62 / 88) is still caught. The thresholds
+    are the same for spans and fixed windows.
+  - Expected administrators: an "IAM policy changed" hit by an identity listed in
     data/expected_administrators.txt is labelled "(expected administrator)" and drops one severity step, like
     "Attempted (refused)". Every other identity keeps full severity. An identity allowlist cannot tell the
     administrator from someone using the administrator's stolen credentials; it only lowers noise from known activity.
@@ -83,15 +83,15 @@ RULES = {
     "runcommand/action": ("T1651", "high", "Azure VM run command used"),
 }
 
-# Evidence rules: alert without any model flag. Thresholds are design choices fixed before the version 18 runs (the
-# 100 calls and 10x come from the v17 review), not tuned on results; each alert's features let them be checked.
+# Evidence rules: alert without any model flag. Thresholds are design choices fixed before the evaluation runs, not
+# tuned on results; each alert's features let them be checked.
 VOLUME_BURST_CALLS, VOLUME_BURST_RATIO = 100, 10
 FAILED_BURST_CALLS, FAILED_BURST_RATIO = 10, 0.5
 FIRST_BURST_CALLS = 30
 
-# Expected administrators (version 21, W3). One identity per line; "#" starts a comment; matched case-insensitively
+# Expected administrators. One identity per line; "#" starts a comment; matched case-insensitively
 # against the event's actor. Kept in data/ (never committed) because it holds a personal account name. A missing file
-# means an empty list, which behaves exactly as version 20.
+# means an empty list, so every identity keeps full severity.
 EXPECTED_ADMINS_FILE = Path(__file__).resolve().parent.parent / "data" / "expected_administrators.txt"
 EXPECTED_ADMIN_RULES = frozenset({"IAM policy changed"})
 EXPECTED_ADMIN_SUFFIX = " (expected administrator)"
@@ -169,10 +169,10 @@ def build_windows(events: List[dict], tz_name: str = "Asia/Dubai") -> List[dict]
             "new_ip": 1 if (known and ips - prior_ips) else 0,
             "off_hours": round(off / len(evs), 2),
             # write calls only: ListAccessKeys or GetLoginProfile read identity settings, they do not change them
-            # (version 16 counted such reads, so browsing the IAM console looked like "identity or permission changes")
+            # (counting such reads would make browsing the IAM console look like "identity or permission changes")
             "privilege_events": sum(1 for e, n in zip(evs, names)
                                     if not _is_read(e) and any(t in n.lower() for t in PRIV_TOKENS)),
-            # not a model feature: the privilege writes that were NOT refused (version 19)
+            # not a model feature: the privilege writes that were NOT refused
             "privilege_ok": sum(1 for e, n in zip(evs, names)
                                 if not _is_read(e) and not e["error"] and any(t in n.lower() for t in PRIV_TOKENS)),
             "error_events": errors, "error_ratio": round(errors / len(evs), 2),
@@ -206,7 +206,7 @@ def _greedy_spans(ts: List[float], qualifies) -> List[Tuple[int, int]]:
 
 
 def _attach_span_bursts(ordered: List[dict], windows: List[dict], typical: Dict[str, float]) -> None:
-    """W5 (version 21): find bursts in any 5-minute span of an actor's calls, not only in the fixed windows, and attach
+    """Find bursts in any 5-minute span of an actor's calls, not only in the fixed windows, and attach
     each to the window holding most of its calls (ties: the earliest), with every window it touches. Uses the same
     thresholds as the fixed-window rules."""
     by_win = {(w["actor"], w["start"] // WINDOW_SECONDS): w for w in windows}
@@ -272,9 +272,9 @@ SEV_DOWN = {"critical": "high", "high": "medium", "medium": "low", "low": "low"}
 def _hit(rule: str, technique: str, severity: str, event: str, ok: int, refused: int,
          expected_admin: bool = False) -> dict:
     """One rule hit. When every matching call was refused (an error code, GCP status code, Azure 'Failed', or a failed
-    console login), the hit is an attempt: its title says so and its severity drops one step (version 19). Version 18
-    reported a refused CreateServiceAccountKey (GCP code 9) as 'Service account key created'.
-    Version 21 (W3): an EXPECTED_ADMIN_RULES hit by an expected administrator is labelled so and drops one step too; the
+    console login), the hit is an attempt: its title says so and its severity drops one step, so a refused
+    CreateServiceAccountKey (GCP code 9) is not reported as 'Service account key created'.
+    An EXPECTED_ADMIN_RULES hit by an expected administrator is labelled so and drops one step too; the
     two are independent, so a refused attempt by an expected administrator drops two steps."""
     attempt = ok == 0 and refused > 0
     admin = bool(expected_admin) and rule in EXPECTED_ADMIN_RULES
@@ -452,7 +452,7 @@ def _sum_hits(a: List[dict], b: List[dict]) -> List[dict]:
 
 def _merge(alerts: List[AnomalyEvent], gap_seconds: int = 900) -> List[AnomalyEvent]:
     """Consecutive windows from the same actor with the same technique become one incident. Its rule hits, write
-    calls and evidence are the union of those windows (before version 18 only the first window's evidence was kept)."""
+    calls and evidence are the union of those windows."""
     def start(a):
         return datetime.strptime(a.raw_event["window_start_utc"], "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)
     out: List[AnomalyEvent] = []
@@ -512,7 +512,7 @@ _UNLABELLED_RPC = ("grpc-python", "grpc-c/")
 def scanner_companions(events: List[dict]) -> Dict[int, str]:
     """Read-only calls a known scanner made without naming itself. ScoutSuite's GCP monitoring and logging calls go
     over gRPC, whose user agent ("grpc-python/1.85 ...") carries no tool name, so the user-agent rule misses them
-    (24 calls in the version 15 run, at exactly ScoutSuite's four run times). A read by the same identity, through
+    (in one lab run, 24 such calls fell at exactly ScoutSuite's four run times). A read by the same identity, through
     an unlabelled gRPC client, within COMPANION_SECONDS of a call that does name the scanner, is attributed to that
     scanner run. Returns {index in events: scanner name}. GUARDIAN-tagged calls are never reattributed."""
     import bisect
@@ -560,13 +560,12 @@ def first_tagged_times(events: List[dict]) -> Dict[str, datetime]:
 
 
 def is_guardian_read(e: dict, own_actors=(), tagged_since: Optional[Dict[str, datetime]] = None) -> bool:
-    """A read-only call that GUARDIAN itself made. Either it carries the GUARDIAN user-agent tag (version 14 onwards,
-    both clouds), or it is an untagged plain-SDK call (Boto3/Botocore, or an event stored without a user agent) by
+    """A read-only call that GUARDIAN itself made. Either it carries the GUARDIAN user-agent tag (both
+    clouds), or it is an untagged plain-SDK call (Boto3/Botocore, or an event stored without a user agent) by
     one of own_actors (the AWS scanner user) made BEFORE that identity's first tagged call in the look-back, i.e. a
-    scan by GUARDIAN version 13 or earlier.
+    scan made before GUARDIAN tagged its calls.
 
-    Version 16 applied the untagged rule at any time, which also hid every other boto3 program using the scanner's
-    keys: the lab activity script, and equally an attacker running a boto3-based tool such as Pacu with stolen
+    Applying the untagged rule at any time would also hide every other boto3 program using the scanner's keys: the lab activity script, and equally an attacker running a boto3-based tool such as Pacu with stolen
     scanner keys. Once GUARDIAN has tagged a call, an untagged call by the same identity cannot be GUARDIAN's. With
     no tagged call in the look-back at all, the untagged rule does not apply. Write calls are never set aside."""
     if not _is_read(e):

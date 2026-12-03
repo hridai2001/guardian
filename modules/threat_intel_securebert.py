@@ -1,21 +1,20 @@
 """
 GUARDIAN -- optional SecureBERT relevance scorer (Pillar 2).
 
-  1. SecureBERT (Aghaei et al., 2022) embeds the stack profile and EVERY stored advisory (up to MAX_ADVISORIES),
-     in batches, and cosine similarity scores each one. Version 13 and earlier embedded only a 60-item TF-IDF
-     shortlist, so an advisory that applied to the stack but shared few words with it never reached SecureBERT
-     (in the version 13 live run, 210 of 270 advisories, including 152 of 171 CISA KEV entries, were never scored).
+  1. SecureBERT (Aghaei et al., 2023) embeds the stack profile and EVERY stored advisory (up to MAX_ADVISORIES),
+     in batches, and cosine similarity scores each one. Embedding only a TF-IDF shortlist would let an advisory that
+     applies to the stack but shares few words with it escape SecureBERT altogether.
      Mean-pooled embeddings from a model like SecureBERT all point in roughly the same direction (they are
-     "anisotropic"), so raw cosines bunch together: in the version 14 live run every one of 271 advisories scored
+     "anisotropic"), so raw cosines bunch together: in one live run every one of 271 advisories scored
      between 0.81 and 0.96, and after rescaling unrelated products (Prowler, Spinnaker, a Dyson MQTT server) came
-     out as the most similar. From version 15 the embeddings are CENTRED before the cosine is taken: the mean
+     out as the most similar. The embeddings are therefore CENTRED before the cosine is taken: the mean
      advisory vector of this run is subtracted from every advisory and from the stack profile, which removes the
      shared direction and leaves what distinguishes one advisory from another (Mu and Viswanath, 2018; Ethayarajh,
      2019). The centred cosine is the text similarity; the raw cosine is kept as similarity_raw for comparison.
-     Centring alone did not fix the ranking. The version 15 run showed SecureBERT was mostly measuring the KIND of
+     Centring alone does not fix the ranking. With centring only, SecureBERT mostly measured the KIND of
      text: NVD descriptions averaged 0.22 against -0.14 for CISA KEV entries, within NVD the score correlated 0.90
-     with description length, and advisories about AWS and GCP products scored lower than third-party ones. So from
-     version 16 three more things change:
+     with description length, and advisories about AWS and GCP products scored lower than third-party ones. So three
+     more steps are applied:
        a. each advisory is compared with each failing control SEPARATELY (threat_intel.profile_parts) and keeps its
           best match, which is recorded, instead of being compared with one long concatenated profile;
        b. each advisory is embedded as a short summary of about the same length for every advisory (title plus first
@@ -23,7 +22,7 @@ GUARDIAN -- optional SecureBERT relevance scorer (Pillar 2).
        c. the best-match similarity is z-scored within its own feed (threat_intel.normalise_within_feeds), so one
           feed's writing style cannot lift or sink all of its advisories; the z-scores are rescaled to 0-1.
      threat_intel.length_bias() reports the remaining correlation with length, so a run shows whether this worked.
-     Version 18 adds a variant as a fourth engine in the probe check only (variant="csls"; the default ranking is not
+     A variant runs as a further engine in the probe check only (variant="csls"; the default ranking is not
      changed by it): each side is centred on its OWN mean, and the cosine gets the CSLS hub correction (Lample et al.,
      2018), so an advisory or control that is close to everything no longer wins by being a hub:
      CSLS(a, c) = 2 cos(a, c) - r(a) - r(c), r = the mean cosine to its k nearest neighbours on the other side.
@@ -209,7 +208,7 @@ def best_matches_variant(adv_vecs: List[np.ndarray], part_vecs: List[np.ndarray]
     """For each advisory: (best score, uncentred cosine of that same pair, index of that statement).
     own_centre: each side centred on its OWN mean (else both on the advisory mean, as best_matches() does).
     csls: CSLS(a, c) = 2 cos(a, c) - r(a) - r(c), r = mean cosine to its k nearest neighbours on the other side (else the
-    plain cosine). With a single vector on a side it is not centred. Version 18 uses (own_centre, csls) as the variant engine
+    plain cosine). With a single vector on a side it is not centred. The probe check uses (own_centre, csls) as the variant engine
     and the other two combinations only to see which part changes the result."""
     adv, par = np.stack(adv_vecs), np.stack(part_vecs)
     adv_mean = adv.mean(axis=0) if len(adv) > 1 else np.zeros(adv.shape[1])
@@ -226,7 +225,7 @@ def best_matches_variant(adv_vecs: List[np.ndarray], part_vecs: List[np.ndarray]
 
 
 def best_matches_csls(adv_vecs: List[np.ndarray], part_vecs: List[np.ndarray], k: int = CSLS_K):
-    """The version 18 variant: each side centred on its own mean, plus CSLS (see the module docstring)."""
+    """The variant engine: each side centred on its own mean, plus CSLS (see the module docstring)."""
     return best_matches_variant(adv_vecs, part_vecs, own_centre=True, csls=True, k=k)
 
 

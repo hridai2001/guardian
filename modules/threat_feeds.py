@@ -8,9 +8,9 @@ escapes it before display.
 
 Each fetcher returns (advisories, message). It never raises.
 
-Version 22: a feed that answers with an HTTP 5xx server error is retried up to RETRY_BACKOFF_SECONDS times with a
-short pause before it fails. A 4xx answer, a timeout or a network error fails at once, as before, and a feed that
-still answers 5xx after the retries fails as before. Retries are named in the feed's message.
+Retries: a feed that answers with an HTTP 5xx server error is retried up to RETRY_BACKOFF_SECONDS times with a
+short pause before it fails. A 4xx answer, a timeout or a network error fails at once, and a feed that still answers
+5xx after the retries fails. Retries are named in the feed's message.
 """
 
 import ipaddress
@@ -161,8 +161,8 @@ def fetch_nvd(days: int = 30, keywords=("AWS", "Azure", "Google Cloud")):
                               "source": "NVD", "mitre_technique": "-", "text": desc,
                               "url": f"https://nvd.nist.gov/vuln/detail/{cid}",
                               "published": cve.get("published", "")[:10]})
-        # A CVE that matches more than one keyword comes back once per keyword; it is one advisory (version 16 said
-        # "59" while 57 distinct CVEs were stored).
+        # A CVE that matches more than one keyword comes back once per keyword; it is one advisory (otherwise a
+        # count of 59 could stand for 57 distinct CVEs).
         unique = list({i["advisory_id"]: i for i in items}.values())
         dup = len(items) - len(unique)
         return unique, (f"{len(unique)} recently modified CVEs matching {', '.join(keywords)}"

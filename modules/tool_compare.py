@@ -1,6 +1,6 @@
 """
-GUARDIAN -- side-by-side comparison with ScoutSuite (the first hypothesis pair: GUARDIAN vs an independent open-source
-tool).
+GUARDIAN -- side-by-side comparison with ScoutSuite, an independent open-source tool (the primary outcome:
+misconfiguration visibility against ScoutSuite).
 
 ScoutSuite writes its results as a JavaScript file (scoutsuite-results/scoutsuite_results_<provider>-<account>.js:
 "scoutsuite_results =" followed by JSON). For every rule it records how many items it checked and which items it
@@ -87,7 +87,7 @@ SCOUTSUITE_MAP: Dict[str, Tuple[Tuple[str, ...], str, str]] = {
                    "and the built-in _Required and _Default sinks are filtered"),
 }
 SCOUTSUITE_MAP.update({
-    # ---- Azure (rule IDs read from a real ScoutSuite Azure results file, version 18)
+    # ---- Azure (rule IDs read from a real ScoutSuite Azure results file)
     "AZ-IAM-02": (("aad-guest-users",), "partial",
                   "ScoutSuite flags any guest user; GUARDIAN flags a guest holding a privileged Entra ID role"),
     "AZ-STO-01": (("storageaccount-public-blob-container",), "equivalent", ""),

@@ -46,7 +46,7 @@ needs an Entra ID administrator (Global Administrator or Privileged Role Adminis
 If you skip this part, GUARDIAN still runs: those four checks are reported as "could not evaluate" with the
 missing-permission error shown, exactly like a disabled AWS or GCP API. `AZ-IAM-01` (MFA enforced for every
 privileged role) is always reported as "could not evaluate" regardless, because verifying it needs Entra ID
-Premium P2 (Identity Protection) licensing and reporting permissions this version does not request.
+Premium P2 (Identity Protection) licensing and reporting permissions GUARDIAN does not request.
 
 ## Part D. Turn on the logging checks (optional but recommended)
 
@@ -92,10 +92,10 @@ Delete any lab resource groups, and remove the service principal when you finish
 az ad sp delete --id YOUR_CLIENT_ID
 ```
 
-## Version 18 notes
+## Notes
 
 - Install with `./install.sh --azure`. Since `azure-mgmt-resource` 24, `SubscriptionClient` and `PolicyClient` live in the separate
-  packages `azure-mgmt-resource-subscriptions` and `azure-mgmt-resource-policy`, which `requirements-azure.txt` now pins.
+  packages `azure-mgmt-resource-subscriptions` and `azure-mgmt-resource-policy`, which `requirements-azure.txt` pins.
 - The Reader role is enough for the Activity Log (Threat Hunting) and for Network Watcher flow logs (AZ-NET-03).
 - `AZ-SVC-01` and ScoutSuite's Defender rules need the `Microsoft.Security` resource provider registered on the subscription.
   Registering it is free and turns on no paid plan.

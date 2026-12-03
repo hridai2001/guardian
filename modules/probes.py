@@ -1,15 +1,14 @@
 """
-GUARDIAN -- probe check: measuring the advisory ranking without expert ratings.
+GUARDIAN -- probe check: measuring the advisory ranking objectively.
 
-Precision@K needs a person to rate advisories. Until such ratings exist, the probe check gives an objective, repeatable
-sanity measure. GUARDIAN writes "probe" advisories about weaknesses the scans actually found (for every failing
+The probe check gives an objective, repeatable measure of the ranking that needs no human rating. GUARDIAN writes "probe" advisories about weaknesses the scans actually found (for every failing
 control that has a probe written for it) plus decoys about things no cloud account contains, scores them with each
 engine alongside the real feed, and reports where they land:
 
   - relevant probes should rank near the top, decoys near the bottom;
   - the TEXT rank (text score only) measures the NLP engine on its own; the PRIORITY rank adds applicability.
 
-Two sets of relevant probes are used (version 17):
+Two sets of relevant probes are used:
 
   lexical      written with the failing control's own words ("S3 bucket", "console password"). An engine that
                matches words can rank these well without understanding them.
@@ -18,15 +17,15 @@ Two sets of relevant probes are used (version 17):
                match meaning rather than words, such as SecureBERT.
 
 Decoys are about consumer gadgets and unrelated software, and share no word stem with any control text, failing-
-control description or profile vocabulary (version 16's WordPress decoy shared "SQL" with the Cloud SQL monitoring
-control, so it was not a clean decoy).
+control description or profile vocabulary (a WordPress decoy, for example, would share "SQL" with the Cloud SQL
+monitoring control, so it would not be a clean decoy).
 
 Each probe's rank is computed against the REAL advisories only (1 + the number of real advisories scoring above it),
 so probes do not push each other down and every rank is out of the same number. Both the rank on the engine's raw
 similarity and the rank on its final, feed-normalised text score are reported, so the effect of the normalisation
 step can be seen separately from the model.
 
-Measures reported (version 18), all objective, none needing a human rating (Precision@K is no longer reported):
+Measures reported, all objective, none needing a human rating:
   own_control_accuracy   share of relevant probes whose best-matching failing control is the control they were written
                          about, beside chance_level, the mean share of statements belonging to that control
   auc_relevant_vs_decoy  the chance that a random relevant probe gets a higher text score than a random decoy
@@ -107,7 +106,7 @@ PROBES: Dict[str, Dict[str, str]] = {
 }
 
 PROBES.update({
-    # ---- Azure (version 19), written with each control's own words
+    # ---- Azure, written with each control's own words
     "AZ-NET-01": {"title": "Botnets brute-force SSH on Azure virtual machines behind NSGs open to the internet",
                   "text": "Attackers scan for Network Security Groups that allow SSH on port 22 from the internet and brute-force "
                           "the exposed Azure virtual machines."},
@@ -191,7 +190,7 @@ PARAPHRASES: Dict[str, Dict[str, str]] = {
 }
 
 PARAPHRASES.update({
-    # ---- Azure (version 19), sharing no word stem with the control's text, its scan description or "Azure"
+    # ---- Azure, sharing no word stem with the control's text, its scan description or "Azure"
     "AZ-NET-01": {"title": "Remote shell logins on Microsoft-hosted machines exposed to anyone, anywhere",
                   "text": "Botnets sweep Microsoft-hosted virtual machines whose inbound rules let any address reach the remote "
                           "shell port, then guess passwords."},
@@ -244,7 +243,7 @@ DECOYS: List[Dict[str, str]] = [
      "text": "A hobby drone accepts forged satellite positioning signals and can be steered off course."},
 ]
 
-# Version 19: decoys that DO share security vocabulary (password, encryption, access, MFA ...) but concern no cloud at all.
+# Vocabulary decoys: decoys that DO share security vocabulary (password, encryption, access, MFA ...) but concern no cloud at all.
 # All ten DECOYS above score exactly 0 under TF-IDF because they share no word with the controls, so any word-matching engine
 # separated them perfectly (AUC 1.0) and the AUC said nothing about it. These test whether an engine matches the topic.
 VOCAB_DECOYS: List[Dict[str, str]] = [

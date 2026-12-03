@@ -60,10 +60,10 @@ def _clean(exc: Exception) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Clock skew (version 20)
+# Clock skew
 # ---------------------------------------------------------------------------
-# In the second v19 cycle this machine's clock was 18 min 47 s slow: AWS rejected every signed request, and nothing
-# in GUARDIAN noticed before the cycle had run. Each cloud's HTTP "Date" header carries the server's own time, on
+# In one lab cycle this machine's clock was 18 min 47 s slow: AWS rejected every signed request, and the problem only
+# showed after the cycle had run. Each cloud's HTTP "Date" header carries the server's own time, on
 # success and on error replies alike, so it can be read even when the skew makes the request itself fail.
 CLOCK_SKEW_LIMIT = 60.0       # seconds; AWS refuses signatures beyond 5 to 15 minutes, so 60 s leaves a wide margin
 
@@ -360,9 +360,9 @@ def root_activity_from_cloudtrail(session, regions, days: int = 30):
     {"time", "event", "region", "signin"}, or None when there was none; "signin" is the most recent ConsoleLogin as
     {"time", "region"} (or None). Raises when CloudTrail could not be read anywhere.
 
-    Every region given is searched (version 17). AWS sign-in is regional: a console sign-in through
-    us-west-2.signin.aws.amazon.com is recorded in us-west-2, so version 16, which searched only the home region and
-    us-east-1, reported an 11-day-old sign-in while a sign-in from the evening before sat in us-west-2. Regions are
+    Every region given is searched. AWS sign-in is regional: a console sign-in through
+    us-west-2.signin.aws.amazon.com is recorded in us-west-2, so searching only the home region and us-east-1 can
+    report an 11-day-old sign-in while a sign-in from the evening before sits in us-west-2. Regions are
     read in parallel; each needs two short lookups."""
     end = datetime.now(timezone.utc)
     start = end - timedelta(days=days)
@@ -671,8 +671,8 @@ def _security_hub_findings(sh, limit: int = 25) -> list:
 def aws_trails(session, regions):
     """Every CloudTrail trail in the account, each with a client for its HOME region: [(trail, client)], and {region: error}
     for regions that could not be read. describe_trails(includeShadowTrails=False) in one region returns only the trails
-    homed there, so every region is asked (version 18 asked only the scanner's region, and missed a single-region trail in
-    ap-southeast-1 that ScoutSuite found). Returns (None, errors) when no region could be read."""
+    homed there, so every region is asked (asking only the scanner's region would miss, for example, a single-region trail
+    in ap-southeast-1). Returns (None, errors) when no region could be read."""
     found, failed = {}, {}
     for reg in regions:
         try:
@@ -975,9 +975,9 @@ def gcp_identity() -> dict:
 
 
 # Every GCP call goes over plain REST through gcp_rest_session(), so the GUARDIAN tag sits in the User-Agent
-# header that Cloud Audit Logs records as callerSuppliedUserAgent. Version 14 used the google-cloud client
-# libraries: the gRPC-based ones (IAM, Resource Manager, Service Usage, Logging) and even their REST modes put the
-# tag only in x-goog-api-client, which the audit log does not keep, so those scan calls looked like the user's own.
+# header that Cloud Audit Logs records as callerSuppliedUserAgent. The google-cloud client libraries are not
+# used: the gRPC-based ones (IAM, Resource Manager, Service Usage, Logging) and even their REST modes put the tag only
+# in x-goog-api-client, which the audit log does not keep, so those scan calls would look like the user's own.
 GCP_CRM = "https://cloudresourcemanager.googleapis.com/v3"
 GCP_IAM = "https://iam.googleapis.com/v1"
 GCP_LOGGING = "https://logging.googleapis.com/v2"
@@ -1293,7 +1293,7 @@ def fetch_gcp_facts() -> dict:
         err["GCP-SVC"] = _clean(exc)
 
     # Compute Engine API off: the project cannot contain VPC networks or firewall rules, so the firewall check has a
-    # known answer ("not applicable"), not an unknown one (version 16 reported "unknown" from the 403).
+    # known answer ("not applicable"), not an unknown one (the 403 alone would read as "unknown").
     if facts.get("open_firewalls") is None:
         fw_err = (err.get("GCP-NET-01") or "").lower()
         api_off = (enabled is not None and "compute.googleapis.com" not in enabled) or \

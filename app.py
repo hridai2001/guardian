@@ -461,7 +461,7 @@ with tab_inv:
             if "hardware" in data:
                 st.markdown(V.hardware_html(data["hardware"], T, data.get("hardware_error", "")), unsafe_allow_html=True)
             else:
-                st.caption("Hardware was not collected in this saved scan (it predates version 12). Scan again to read it.")
+                st.caption("Hardware was not collected in this saved scan (it was saved by an older build). Scan again to read it.")
             if cloud == "AWS":
                 st.markdown("**IAM users**")
                 st.markdown(V.table_html(["User", "Console login", "MFA", "Active keys", "Direct policies", "of which inline"],
@@ -491,7 +491,7 @@ with tab_inv:
                                          [[k["alias"] or k["id"], k["region"], k["state"], V.yes_no(k["rotation"])]
                                           for k in data.get("kms_keys", [])], T,
                                          "No customer-managed keys." if "kms_keys" in data else
-                                         "Not collected in this saved scan (added in version 13). Scan again."),
+                                         "Not collected in this saved scan (saved by an older build). Scan again."),
                             unsafe_allow_html=True)
                 st.caption(f"Regions scanned: {', '.join(data.get('regions', []))}")
             elif cloud == "Azure":
@@ -536,7 +536,7 @@ with tab_inv:
                                               for p_ in data.get("alert_policies", [])], T, "No alert policies."),
                                 unsafe_allow_html=True)
                 else:
-                    st.caption("Not collected in this saved scan (added in version 13). Scan again.")
+                    st.caption("Not collected in this saved scan (saved by an older build). Scan again.")
                 apis = data.get("enabled_services", [])
                 st.caption(f"Enabled APIs ({len(apis)}): " + ", ".join(apis[:40]) + (" ..." if len(apis) > 40 else ""))
 
@@ -752,7 +752,7 @@ with tab_intel:
                 per = ", ".join(f"{k} {v:+.2f}" for k, v in lb.items() if k != "all" and v is not None)
                 st.caption(f"Length check: correlation between text score and advisory length is {lb['all']:+.2f} overall"
                            + (f" ({per})" if per else "") + ". Values near 0 mean the text score is about topic, not length; "
-                           "SecureBERT in version 15 reached +0.90 within NVD.")
+                           "with full-length descriptions, SecureBERT reached +0.90 within NVD.")
             x1, x2 = st.columns([1, 1])
             n_look = x1.number_input("CVSS lookups (top-ranked first)", min_value=1, max_value=200, value=25, step=5)
             x1.caption(f"About {round(int(n_look) * cvss_pause() / 60, 1)} minutes (NVD limits unkeyed requests).")
@@ -936,11 +936,11 @@ with tab_hunt:
                                   "in a busy region.")
     use_lstm = st.checkbox("Also use the LSTM sequence model (needs at least 30 activity windows)", value=False)
     skip_own = st.checkbox("Set aside read-only scan calls by GUARDIAN and ScoutSuite (AWS and GCP)", value=True,
-                           help="Every call GUARDIAN makes carries the tag GUARDIAN/22 in its user agent, which CloudTrail and "
+                           help="Every call GUARDIAN makes carries a GUARDIAN/ tag in its user agent, which CloudTrail and "
                                 "Cloud Audit Logs record; ScoutSuite's calls carry its own name. Read-only calls with either "
                                 "are set aside, so a scan does not look like a discovery burst, and each is counted in the "
                                 "run note. For AWS, untagged Boto3 read calls by the scanner user made before its first "
-                                "tagged call (GUARDIAN scans from version 13 and earlier) are set aside too; after that, "
+                                "tagged call (scans saved before GUARDIAN tagged its calls) are set aside too; after that, "
                                 "untagged calls with the scanner's keys are analysed, since they cannot be GUARDIAN's. "
                                 "Calls by tools/generate_lab_activity.py are always analysed. Write calls are always analysed, whoever made "
                                 "them. Calls by AWS service-linked roles (AWS's own automation) are always set aside.")
@@ -1033,7 +1033,7 @@ with tab_hunt:
         if not ev:
             continue
         with st.container(border=True):
-            st.markdown(f"**Detection check on the {esc(c)} simulation** (ground truth is known)")
+            st.markdown(f"**Detection check on the {esc(c)} simulation** (reference labels are known)")
             e1, e2, e3, e4 = st.columns(4)
             e1.metric("Attacks detected", f"{ev['detected']}/{ev['total']}")
             e2.metric("Recall", f"{ev['recall']:.2f}")
@@ -1191,4 +1191,4 @@ with tab_score:
             st.markdown("**Maturity radar**")
             st.markdown(V.radar_svg(dom_scores, T), unsafe_allow_html=True)
     st.caption("Detection rate, false-positive rate and time-to-detect against labelled data are measured "
-               "offline on labelled data sets, not displayed here, because this app has no ground-truth labels.")
+               "offline on labelled data sets, not displayed here, because this app has no reference labels.")

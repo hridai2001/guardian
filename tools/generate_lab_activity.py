@@ -26,12 +26,12 @@ Usage:
   python tools/generate_lab_activity.py burst --cloud azure
 Wait 5-15 minutes afterwards, then use "Hunt AWS", "Hunt GCP" or "Hunt Azure" in GUARDIAN.
 
-Failed calls are counted by kind (version 20). Only the deliberate reads of nonexistent targets may fail, and only
+Failed calls are counted by kind. Only the deliberate reads of nonexistent targets may fail, and only
 with a "not found" or "access denied" answer: those are "refused as intended". A refused signature, an expired or
 invalid credential, or a clock the cloud does not accept is an AUTHENTICATION failure: the cloud never evaluated the
 call, so it says nothing about the lab. Any authentication failure, or a failed call that was meant to succeed, makes
-the script exit non-zero, so the cycle reports the burst as failed. Version 19 counted all 144 calls of a burst that
-AWS rejected for a slow clock as "refused, as intended".
+the script exit non-zero, so the cycle reports the burst as failed. A burst that AWS rejects for a slow clock is therefore
+never counted as "refused, as intended".
 """
 import argparse
 import os
@@ -166,7 +166,7 @@ def gcp_session():
 
 
 def _try(session, method, url, _intended=False, **kw):
-    """One Google REST call. Version 19 never looked at the HTTP status, so a refused call counted as nothing."""
+    """One Google REST call. The HTTP status is checked, so a refused call is counted as refused."""
     from google.auth.exceptions import GoogleAuthError
     try:
         resp = session.request(method, url, timeout=30, **kw)
@@ -226,7 +226,7 @@ def azure_clients():
 
 def _az(fn, *a, _intended=False, **k):
     """One read. Results are consumed because Azure list calls are lazy. ClientAuthenticationError is a subclass of
-    HttpResponseError, so it is checked first (version 19 counted it as an intended refusal)."""
+    HttpResponseError, so it is checked first (it must not count as an intended refusal)."""
     from azure.core.exceptions import ClientAuthenticationError, HttpResponseError
     try:
         out = fn(*a, **k)

@@ -1,4 +1,4 @@
-# Exact versions tested with GUARDIAN 18, so a build is reproducible and pip-audit checks what actually runs.
+# Exact versions tested with GUARDIAN, so a build is reproducible and pip-audit checks what actually runs.
 streamlit==1.66.1
 scikit-learn==1.9.1
 numpy==2.5.4

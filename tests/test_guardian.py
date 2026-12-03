@@ -302,7 +302,7 @@ def test_ui_feedback_persists_and_all_disagree_shows_zero():
     fresh.run()
     assert set(db.get_all_feedback().values()) == {"disagree"}      # recorded and kept across sessions
     vals = {m.label: m.value for m in fresh.metric}
-    # the supervisor dropped expert ratings, so version 18 reports the probe measures instead of these
+    # the probe measures are reported, not rating-based measures
     assert "Precision@10" not in vals and "Expert agreement" not in vals
 
 
@@ -524,7 +524,7 @@ def test_policy_enforces_tls_detection():
 
 
 def test_regional_checks_give_one_row_per_resource_and_flag_unknown_regions():
-    """Version 14: every security group, VPC and region setting is its own row (no 'N of 17 regions compliant'
+    """Every security group, VPC and region setting is its own row (no 'N of 17 regions compliant'
     summary rows), unreadable regions are 'unknown', and a kind of resource that exists nowhere is 'na'."""
     sg = lambda i, d=False, o="": {"id": i, "name": "default" if d else i, "default": d, "vpc": "v", "open": o, "rules": 1 if d else 0}  # noqa: E731
     facts = {"account_id": "1", "errors": {}, "regions": {
@@ -829,7 +829,7 @@ def test_own_scanner_reads_are_set_aside_but_its_writes_still_alert():
     start, evs = _baseline()
     t = start + timedelta(hours=8)
     evs += [_ev(t + timedelta(seconds=i), actor="guardian-scanner", name="DescribeSecurityGroups") for i in range(150)]
-    # version 17: untagged reads only count as GUARDIAN's when they come before the scanner's first tagged call
+    # untagged reads only count as GUARDIAN's when they come before the scanner's first tagged call
     tagged = _ev(t + timedelta(hours=1), actor="guardian-scanner", name="ListBuckets")
     tagged["agent"] = "GUARDIAN/22 Boto3/1.35"
     evs.append(tagged)

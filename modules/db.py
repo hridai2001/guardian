@@ -1,7 +1,7 @@
 """
 GUARDIAN -- persistence (SQLite). Every query is parameterised.
 
-Schema version 6. Older databases from version 3 on are upgraded in place (a backup copy is kept next to them), so
+Schema version 6. Older databases from schema 3 on are upgraded in place (a backup copy is kept next to them), so
 saved scans and expert feedback survive. Anything older is backed up, then replaced. The file and its backups hold
 account details, so they are kept private to the owner (mode 600). Every function that changes data checks the
 signed-in role itself (see modules/auth.py), and text from cloud logs is scrubbed of secrets before it is stored.
@@ -89,8 +89,8 @@ _EVAL_TABLE = """CREATE TABLE IF NOT EXISTS eval_runs (
 
 
 def _migrate_5_to_6(path: Path) -> None:
-    """Version 17 adds eval_runs (probe-check and length-check results). Nothing else changes, so the existing
-    scans, advisories, alerts and ratings are kept (a copy of the version 5 file is left beside it)."""
+    """Schema 6 adds eval_runs (probe-check and length-check results). Nothing else changes, so the existing
+    scans, advisories, alerts and ratings are kept (a copy of the schema 5 file is left beside it)."""
     _backup(path, ".v5.bak")
     with sqlite3.connect(path) as c:
         c.execute(_EVAL_TABLE)
@@ -205,8 +205,8 @@ def save_advisories(items: List[Dict[str, Any]], status: Dict[str, tuple]) -> No
         known = {r["advisory_id"]: (r["cvss"], r["cvss_version"])
                  for r in c.execute("SELECT advisory_id, cvss, cvss_version FROM advisories WHERE cvss IS NOT NULL")}
         # Only feeds that answered this time are replaced. A feed that failed or returned nothing (no API key this
-        # session, network error) keeps its earlier advisories; version 15 deleted them, which silently dropped
-        # every OTX pulse from the ranking when the key had not been entered.
+        # session, network error) keeps its earlier advisories; deleting them would silently drop every OTX
+        # pulse from the ranking whenever the key had not been entered.
         for feed, (ok, _msg, count) in status.items():
             if ok and count:
                 c.execute("DELETE FROM advisories WHERE source = ? AND advisory_id NOT LIKE 'DEMO:%'", (feed,))
@@ -376,7 +376,7 @@ def reset_feedback() -> None:
 @auth.requires("refresh_feeds")
 def save_eval_run(kind: str, engine: str, summary: Any, detail: Any = None) -> None:
     """Keeps the result of an evaluation (kind 'probe_check' or 'length_check') so it survives the session and
-    travels with guardian.db. Version 16 kept probe-check results in the session only."""
+    travels with guardian.db."""
     with conn_ctx() as c:
         c.execute("INSERT INTO eval_runs (kind, engine, summary_json, detail_json) VALUES (?,?,?,?)",
                   (kind, engine, json.dumps(summary, default=str), json.dumps(detail or [], default=str)))

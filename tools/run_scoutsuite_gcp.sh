@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
 # Run ScoutSuite against a GCP project so its report can be compared with GUARDIAN's GCP scan.
-# ScoutSuite is the independent open-source baseline for hypothesis pair 1 (GUARDIAN vs ScoutSuite).
+# ScoutSuite is the independent open-source baseline for the misconfiguration comparison (GUARDIAN vs ScoutSuite).
 #
 # Usage:   tools/run_scoutsuite_gcp.sh <PROJECT_ID> [output-dir]
 # Needs:   python3 -m venv, pip, and Application Default Credentials that can read the project (on the author's
 #          machine these impersonate the read-only guardian-reader service account). The Cloud Resource Manager API
 #          must already be enabled on the project.
-#          Before version 18 this script ran "gcloud services enable" and "gcloud auth application-default
-#          print-access-token". Both are gone: this script must never change a cloud resource, and it never touches a
-#          token. If an API is disabled ScoutSuite reports it and the gap appears in scoutsuite_errors_*.json.
+#          The script never runs "gcloud services enable" or prints an access token: it must never change a cloud
+#          resource, and it never touches a token. If an API is disabled ScoutSuite reports it and the gap appears in scoutsuite_errors_*.json.
 #          ScoutSuite is unmaintained and its event-loop setup breaks under Python 3.12+ (verified on 3.14);
 #          this script patches that one spot automatically after installing it (and pins setuptools<81,
 #          because ScoutSuite's Google libraries still import pkg_resources) -- see

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run ScoutSuite against an Azure subscription so its report can be compared with GUARDIAN's Azure scan.
-# ScoutSuite is the independent open-source baseline for hypothesis pair 1 (GUARDIAN vs ScoutSuite).
+# ScoutSuite is the independent open-source baseline for the misconfiguration comparison (GUARDIAN vs ScoutSuite).
 #
 # Usage:   tools/run_scoutsuite_azure.sh [output-dir]
 # Needs:   AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET and AZURE_SUBSCRIPTION_ID in the environment: the same

@@ -3,7 +3,7 @@ GUARDIAN -- labelled attacks in the flaws.cloud CloudTrail dataset, for detectio
 
 flaws.cloud is a public capture-the-flag whose keys and role credentials are given away by its levels, so strangers really
 used them. The dataset is that account's CloudTrail log. It is published WITHOUT labels. Every label below is author-derived
-and cites the sentence of a public source it rests on. Version 17's labels were written from memory and have been deleted.
+and cites the sentence of a public source it rests on.
 
 Source [SR]: Summit Route, "Public dataset of Cloudtrail logs from flaws.cloud", 2020-10-09,
 https://summitroute.com/blog/2020/10/09/public_dataset_of_cloudtrail_logs_from_flaws_cloud/ (read 2026-11-03).
