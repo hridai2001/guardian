@@ -1,0 +1,16 @@
+venv/
+__pycache__/
+.pytest_cache/
+*.bak
+.streamlit/secrets.toml
+data/
+.streamlit/users.json
+.streamlit/lockout.json
+modules/guardian.db
+modules/*.bak
+exports/
+logs/
+scoutsuite_*/
+*_with_all_results.zip
+archive/
+final_reports/
