@@ -23,7 +23,6 @@ GUARDIAN connects read-only to Amazon Web Services (AWS), Google Cloud Platform 
 - [Data handling and security](#data-handling-and-security)
 - [Scope and limitations](#scope-and-limitations)
 - [Project structure](#project-structure)
-- [Academic notice](#academic-notice)
 
 ## Requirements
 
@@ -231,10 +230,3 @@ tests/                               automated tests
 docs/                                setup guides, lab guide, ScoutSuite guide, export reference,
                                      troubleshooting
 ```
-
-## Academic notice
-
-This software is a research prototype submitted for assessment. Use it only on cloud accounts you own or are authorised to assess, and delete any deliberately weakened test resources when you finish.
-
-**Author:** Hridai Gianchandani (Student ID 6593203), Master of Applied Cybersecurity, University of Wollongong in Dubai
-**Supervisor:** Dr Manoj Kumar, School of Computer Science, University of Wollongong in Dubai
